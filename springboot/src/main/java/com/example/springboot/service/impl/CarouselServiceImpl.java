@@ -1,0 +1,70 @@
+package com.example.springboot.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.example.springboot.entity.Carousel;
+import com.example.springboot.entity.Goods;
+import com.example.springboot.mapper.CarouselMapper;
+import com.example.springboot.mapper.GoodsMapper;
+import com.example.springboot.service.ICarouselService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Objects;
+
+@Service
+public class CarouselServiceImpl implements ICarouselService {
+    @Autowired
+    private CarouselMapper carouselMapper;
+
+    @Autowired
+    private GoodsMapper goodsMapper;
+
+    @Override
+    public void save(Carousel carousel) {
+        carouselMapper.insert(carousel);
+    }
+
+    @Override
+    public void update(Carousel carousel) {
+        carouselMapper.updateById(carousel);
+    }
+
+    @Override
+    public void remove(Integer id) {
+        carouselMapper.deleteById(id);
+    }
+    @Override
+    public List<Carousel> selectAll() {
+        List<Carousel> list = carouselMapper.selectList(null);
+        list.forEach(carousel -> {
+            Goods goods = goodsMapper.selectById(carousel.getGoodsId());
+            if (goods != null) {
+                carousel.setGoodsName(goods.getName());
+            }
+        });
+        return list;
+    }
+
+    @Override
+    public Carousel selectById(Integer id) {
+        return carouselMapper.selectById(id);
+    }
+
+    @Override
+    public IPage<Carousel> selectPage(Integer pageNum, Integer pageSize, String name) {
+        Page<Carousel> page = new Page<>(pageNum, pageSize);
+
+        LambdaQueryWrapper<Carousel> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.like(Objects.nonNull(name) && !name.isEmpty(), Carousel::getName, name);
+
+        Page<Carousel> carouselPage = carouselMapper.selectPage(page, queryWrapper);
+        carouselPage.getRecords().forEach(carousel -> {
+            Goods goods = goodsMapper.selectById(carousel.getGoodsId());
+            carousel.setGoodsName(Objects.nonNull(goods) ? goods.getName() : "未知商品");
+        });
+        return carouselPage;
+    }
+}
