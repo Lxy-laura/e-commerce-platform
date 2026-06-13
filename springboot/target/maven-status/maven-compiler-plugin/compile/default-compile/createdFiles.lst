@@ -1,10 +1,12 @@
 com\example\springboot\service\ICollectService.class
+com\example\springboot\mapper\NoticeMapper.class
 com\example\springboot\SpringbootApplication.class
 com\example\springboot\entity\Orders.class
 com\example\springboot\mapper\CollectMapper.class
 com\example\springboot\entity\Collect.class
 com\example\springboot\controller\FileController.class
 com\example\springboot\common\JwtInterceptor.class
+com\example\springboot\service\INoticeService.class
 com\example\springboot\controller\WebController.class
 com\example\springboot\common\AuthAccess.class
 com\example\springboot\service\ITypeService.class
@@ -13,6 +15,7 @@ com\example\springboot\service\impl\OrdersServiceImpl.class
 com\example\springboot\service\IUserService.class
 com\example\springboot\common\Result.class
 com\example\springboot\mapper\GoodsMapper.class
+com\example\springboot\entity\Notice.class
 com\example\springboot\common\CorsConfig.class
 com\example\springboot\service\impl\UserServiceImpl.class
 com\example\springboot\controller\OrdersController.class
@@ -22,6 +25,7 @@ com\example\springboot\entity\Carousel.class
 com\example\springboot\exception\GlobalException.class
 com\example\springboot\exception\ServiceException.class
 com\example\springboot\entity\Goods.class
+com\example\springboot\controller\NoticeController.class
 com\example\springboot\mapper\OrdersMapper.class
 com\example\springboot\service\impl\CollectServiceImpl.class
 com\example\springboot\controller\CarouselController.class
@@ -37,6 +41,7 @@ com\example\springboot\mapper\CarouselMapper.class
 com\example\springboot\service\impl\TypeServiceImpl.class
 com\example\springboot\service\IOrdersService.class
 com\example\springboot\mapper\TypeMapper.class
+com\example\springboot\service\impl\NoticeServiceImpl.class
 com\example\springboot\service\ICarouselService.class
 com\example\springboot\controller\CollectController.class
 com\example\springboot\controller\UserController.class

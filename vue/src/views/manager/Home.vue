@@ -26,7 +26,8 @@
 
       <el-col :span="12">
         <el-card class="box-card">
-          <div id="main" style="width: 100%;height: 400px"></div>
+          <!-- 使用 ref 替代 id，这是 Vue 获取 DOM 的推荐方式 -->
+          <div ref="mainChart" style="width: 100%;height: 400px"></div>
         </el-card>
       </el-col>
     </el-row>
@@ -49,21 +50,29 @@ export default {
     this.loadNotice()
   },
   mounted() {
+    // 获取后端数据
     this.$request.get('/goods/echarts').then(res => {
-      this.initPie(res.data)
+      // 使用 $nextTick 确保数据更新后 DOM 已经渲染完毕
+      this.$nextTick(() => {
+        this.initPie(res.data)
+      })
     })
   },
   methods: {
     handleChange(val) {
       console.log(val);
     },
-    loadNotice(){
+    loadNotice() {
       this.$request.get('/notice/selectAll').then(res => {
         this.notices = res.data
       })
     },
-    initPie(data){
-      let chartDom = document.getElementById('main');
+    initPie(data) {
+      // 通过 ref 获取 DOM 元素
+      let chartDom = this.$refs.mainChart;
+      if (!chartDom) return;
+
+      // 初始化 ECharts
       let myChart = echarts.init(chartDom);
       let option;
 
@@ -93,9 +102,14 @@ export default {
       };
 
       option && myChart.setOption(option);
+
+      // 监听窗口大小变化，实现图表自适应
+      window.addEventListener('resize', () => {
+        myChart.resize();
+      });
     }
-  }
-}
+  } // 这里的括号补全了 methods 对象
+} // 这里的括号补全了 export default 对象
 </script>
 
 <style scoped>
@@ -115,6 +129,4 @@ export default {
 .clearfix:after {
   clear: both
 }
-
-
 </style>
