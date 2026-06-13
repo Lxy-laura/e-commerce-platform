@@ -1,6 +1,67 @@
-# target/
-# .idea/
-# *.iml
-# node_modules/
-# dist/
-# *.log
+# ========== Java / Maven ==========
+**/target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.ear
+*.log
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.properties
+
+# ========== Node.js / NPM ==========
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+dist/
+.DS_Store
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+package-lock.json.bak
+yarn.lock
+.npm
+.eslintcache
+.stylelintcache
+coverage/
+.nyc_output/
+
+# ========== IDE ==========
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.iml
+*.ipr
+*.iws
+
+# ========== 操作系统 ==========
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ========== 临时文件 ==========
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+
+# ========== 日志文件 ==========
+logs/
+*.log

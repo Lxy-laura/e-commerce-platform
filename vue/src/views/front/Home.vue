@@ -94,10 +94,11 @@
           <div class="clearfix" style="margin-bottom: 20px">
             <span style="font-size: 20px;font-weight: bold">公告信息</span>
           </div>
+
           <div class="text item">
             <el-collapse v-model="activeNames">
               <el-collapse-item :title="item.name" :name="index" v-for="(item,index) in notices" :key="index">
-                <div>{{item.content}}</div>
+                <div v-html="item.content"></div>
               </el-collapse-item>
             </el-collapse>
           </div>
@@ -112,12 +113,13 @@
           <div class="text item">
             <el-collapse v-model="activeNames2">
               <el-collapse-item :title="item.name" :name="index" v-for="(item,index) in notices.slice().reverse()" :key="index">
-                <div>{{item.content}}</div>
+                <div v-html="item.content"></div>
               </el-collapse-item>
             </el-collapse>
           </div>
         </el-card>
       </el-col>
+
     </el-row>
   </div>
 </template>

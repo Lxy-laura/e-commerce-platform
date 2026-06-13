@@ -53,7 +53,8 @@
             <el-menu-item index="/carousel"><i class="el-icon-menu"></i><span>轮播图信息</span></el-menu-item>
             <el-menu-item index="/collect"><i class="el-icon-menu"></i><span>收藏信息</span></el-menu-item>
             <el-menu-item index="/orders"><i class="el-icon-menu"></i><span>订单信息</span></el-menu-item>
-          </el-submenu>-->
+            <el-menu-item index="/notice"><i class="el-icon-menu"></i><span>公告信息</span></el-menu-item>
+          </el-submenu>
           <el-submenu index="system">
             <template slot="title">
               <i class="el-icon-s-tools"></i>

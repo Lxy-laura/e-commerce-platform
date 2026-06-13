@@ -1,6 +1,5 @@
 <template>
   <div>
-    <!-- 表格内容 -->
     <el-card>
       <div style="margin-bottom: 10px">
         <el-input style="width: 200px; margin: 0 5px" placeholder="查询分类名称" v-model="name"></el-input>
@@ -14,9 +13,13 @@
             <span>{{ (pageNum - 1) * pageSize + (scope.$index + 1) }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="name" label="公告标题":show-overflow-tooltip="true"></el-table-column>
-        <el-table-column prop="content" label="公告内容":show-overflow-tooltip="true"></el-table-column>
-        <el-table-column prop="time" label="添加时间":show-overflow-tooltip="true"></el-table-column>
+        <el-table-column prop="name" label="公告标题" :show-overflow-tooltip="true"></el-table-column>
+        <el-table-column prop="content" label="公告内容" :show-overflow-tooltip="true">
+          <template slot-scope="scope">
+            <div v-html="truncateHtml(scope.row.content)" style="max-height: 60px; overflow: hidden;"></div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="time" label="添加时间" :show-overflow-tooltip="true"></el-table-column>
         <el-table-column prop="userId" label="添加人ID"></el-table-column>
         <el-table-column label="操作" align="center" width="240">
           <template v-slot="scope">
@@ -41,14 +44,13 @@
       </div>
     </el-card>
 
-    <!-- 新增 | 编辑弹框 -->
-    <el-dialog title="信息" :visible.sync="fromVisible" width="30%">
+    <el-dialog title="信息" :visible.sync="fromVisible" width="50%">
       <el-form :model="form" label-width="80px" style="padding-right: 20px" :rules="rules" ref="formRef">
         <el-form-item label="公告标题" prop="name">
           <el-input v-model="form.name" placeholder="公告标题"></el-input>
         </el-form-item>
         <el-form-item label="公告内容" prop="content">
-          <el-input type="textarea" v-model="form.content" placeholder="公告内容"></el-input>
+          <div ref="editor" style="border: 1px solid #dcdfe6; border-radius: 4px;"></div>
         </el-form-item>
       </el-form>
 
@@ -58,7 +60,6 @@
       </div>
     </el-dialog>
 
-    <!-- 详情内容 -->
     <el-drawer :visible.sync="formDetailVisible" title="详情" :with-header="false">
       <div class="drawer-header">
         <span class="drawer-title">详情</span>
@@ -70,14 +71,13 @@
         </div>
       </div>
 
-      <!-- 抽屉内容 -->
       <div class="drawer-content" ref="drawerContent">
         <el-form label-width="100px" style="padding-right: 40px" :model="form">
           <el-form-item label="公告标题" prop="name">
             <div>{{form.name}}</div>
           </el-form-item>
           <el-form-item label="公告内容" prop="content">
-            <div>{{form.content}}</div>
+            <div v-html="form.content" style="line-height: 1.8;"></div>
           </el-form-item>
           <el-form-item label="添加时间" prop="time">
             <div>{{form.time}}</div>
@@ -88,7 +88,6 @@
         </el-form>
       </div>
 
-      <!-- 抽屉底部 -->
       <div class="drawer-footer">
         <el-button @click="formDetailVisible = false">关闭</el-button>
       </div>
@@ -97,6 +96,8 @@
 </template>
 
 <script>
+import E from 'wangeditor'
+
 export default {
   name: "Type",
   data() {
@@ -117,7 +118,8 @@ export default {
       },
       isFullscreen: false,
       drawerWidth: '50%',
-      drawerPosition: 'right'
+      drawerPosition: 'right',
+      editor: null
     }
   },
   created() {
@@ -140,6 +142,7 @@ export default {
     save() {
       this.$refs.formRef.validate((valid) => {
         if (valid) {
+          this.form.content = this.editor.txt.html()
           this.$request({
             url: this.form.id ? '/notice/update' : '/notice/add',
             method: this.form.id ? 'PUT' : 'POST',
@@ -149,6 +152,7 @@ export default {
               this.$notify.success({title: '成功', message: '保存成功', showClose: false, duration: 2000});
               this.load(1)
               this.fromVisible = false
+              this.editor.txt.clear()
             } else {
               this.$notify.error({title: '成功', message: res.msg, showClose: false, duration: 2000});
             }
@@ -163,10 +167,36 @@ export default {
     handleEdit(row) {
       this.form = JSON.parse(JSON.stringify(row))
       this.fromVisible = true
+      this.$nextTick(() => {
+        this.initEditor()
+        if (this.form.content) {
+          this.editor.txt.html(this.form.content)
+        }
+      })
     },
     handleAdd() {
       this.form = {}
       this.fromVisible = true
+      this.$nextTick(() => {
+        this.initEditor()
+        this.editor.txt.clear()
+      })
+    },
+    initEditor() {
+      if (!this.editor) {
+        this.editor = new E(this.$refs.editor)
+        this.editor.config.zIndex = 3000
+        this.editor.config.placeholder = '请输入公告内容（支持富文本格式）'
+        this.editor.config.showLinkImg = false
+        this.editor.create()
+      }
+    },
+    truncateHtml(html) {
+      if (!html) return ''
+      const temp = document.createElement('div')
+      temp.innerHTML = html
+      const text = temp.textContent || temp.innerText
+      return text.length > 50 ? text.substring(0, 50) + '...' : text
     },
     del(id) {
       this.$confirm('您确认删除吗？', '确认删除', {type: "warning"}).then(response => {
@@ -255,6 +285,9 @@ export default {
     document.removeEventListener('webkitfullscreenchange', this.handleFullscreenChange);
     document.removeEventListener('mozfullscreenchange', this.handleFullscreenChange);
     document.removeEventListener('MSFullscreenChange', this.handleFullscreenChange);
+    if (this.editor) {
+      this.editor.destroy()
+    }
   },
 }
 </script>
